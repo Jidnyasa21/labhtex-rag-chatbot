@@ -1,0 +1,4 @@
+# Colab already supplies torch. For local installs, install CPU PyTorch first.
+transformers==4.53.3
+faiss-cpu==1.11.0
+pypdf>=5,<7

@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Textile Desk | RAG Demo</title>
+<style>
+:root{color-scheme:light;--ink:#18352d;--muted:#586f66;--brand:#175a47;--line:#d8e3dc;--paper:#fff;--soft:#eaf3ed;--sand:#faf5e8}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f3;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:910px;margin:28px auto;padding:0 16px}header{padding:25px 30px;background:var(--ink);color:#fafcf7;border-radius:22px 22px 0 0}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:#aecebc;font-weight:700}h1{font-size:38px;line-height:1.08;margin:8px 0 5px;letter-spacing:-.04em}header p{margin:0;color:#d3e4d7;font-size:14px}
+.panel{padding:20px 26px;background:var(--paper);border:1px solid var(--line);border-radius:0 0 22px 22px}
+#messages:empty::after{content:"Ask a sample question to see the answer and its document evidence.";display:block;padding:10px 0;color:var(--muted)}
+.turn{margin:0 0 12px;padding:12px 14px;background:var(--soft);border-radius:12px}.turn.question{background:var(--sand);margin-top:14px}.turn.failure{background:#f9e9e6}.tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--brand);display:block;margin-bottom:4px}.text{white-space:pre-line;margin:0}.sources{margin:9px 0 0;padding-left:20px;font-size:13px}.sources span{color:var(--muted)}
+.examples{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+button,select,input{font:inherit}button{cursor:pointer;border-radius:8px;border:1px solid var(--line)}button[data-q]{padding:4px 8px;background:white;color:var(--brand);font-size:12px}.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px}.controls label{font-size:13px;color:var(--muted)}select{padding:4px 6px;background:white;border:1px solid var(--line);border-radius:6px}
+form{display:flex;gap:8px}input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line)}button[type=submit]{padding:8px 15px;background:var(--brand);color:white;font-weight:650;white-space:nowrap}button:disabled{opacity:.6;cursor:wait}footer{font-size:12px;color:var(--muted);margin-top:12px}#messages{max-height:510px;overflow:auto}
+</style></head>
+<body><main><header><div class="kicker">LabhTeX assessment · Project 2</div><h1>Textile Desk</h1><p>A document chatbot for sample textile QA procedures</p></header>
+<section class="panel"><div id="messages" aria-live="polite"></div>
+<div class="examples"><button type="button" data-q="How long must a swatch be conditioned before shade inspection?">Conditioning</button><button type="button" data-q="What is the swatch conditioning time, and what light source is used for shade comparison?">Combine two sources</button><button type="button" data-q="How much does it cost to replace a QC-7 shade cabinet bulb?">Missing information</button></div>
+<div class="controls"><label for="mode">Retrieval</label><select id="mode"><option value="decomposed">Improved: split multi-part questions</option><option value="baseline">Baseline: semantic only</option></select></div>
+<form><input id="q" aria-label="Question" maxlength="500" placeholder="Ask about inspection, packing, or equipment…" required><button type="submit">Ask</button></form>
+<footer>Synthetic demonstration documents, not LabhTeX operating policies. Each question is answered independently.</footer></section></main>
+<script>
+const msgs=document.querySelector('#messages'),q=document.querySelector('#q'),form=document.querySelector('form'),mode=document.querySelector('#mode'),ask=form.querySelector('button');
+function bubble(role,value,cls=''){
+ const wrap=document.createElement('div');wrap.className='turn '+cls;
+ const tag=document.createElement('span');tag.className='tag';tag.textContent=role;
+ const body=document.createElement('p');body.className='text';body.textContent=value;
+ wrap.append(tag,body);msgs.append(wrap);return wrap;
+}
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{q.value=b.dataset.q;q.focus()});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const question=q.value.trim();if(!question||ask.disabled)return;
+ bubble('You',question,'question');q.value='';ask.disabled=true;
+ const item=bubble('Textile Desk','Searching documents…');msgs.scrollTop=msgs.scrollHeight;
+ try{
+  const res=await fetch('./api/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({q:question,mode:mode.value})});const result=await res.json();
+  if(!res.ok)throw Error(result.error);
+  item.querySelector('.text').textContent=result.answer;
+  if(result.citations.length){
+   const ul=document.createElement('ol');ul.className='sources';
+   for(const c of result.citations){const li=document.createElement('li');li.textContent=c.file+' · '+c.location;ul.append(li)}
+   item.append(ul);
+  }
+  item.dataset.state=result.abstained?'abstained':'answered';
+ }catch(err){item.classList.add('failure');item.querySelector('.text').textContent=err.message;item.dataset.state='error'}
+ finally{ask.disabled=false;msgs.scrollTop=msgs.scrollHeight;q.focus()}
+});
+</script></body></html>

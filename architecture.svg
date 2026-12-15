@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" font-family="system-ui,sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#286650"/></marker></defs>
+<rect width="960" height="445" fill="#f3f7f2" rx="16"/>
+<text x="35" y="45" font-size="27" font-weight="700" fill="#19382e">Textile Desk · RAG architecture</text>
+<text x="35" y="74" font-size="15" fill="#586f66">Index once, retrieve evidence for each question, and cite only the provided documents.</text>
+<g fill="white" stroke="#a6c2b0" stroke-width="2">
+ <rect x="35" y="119" width="186" height="91" rx="13"/><rect x="265" y="119" width="186" height="91" rx="13"/><rect x="495" y="119" width="186" height="91" rx="13"/><rect x="725" y="119" width="200" height="91" rx="13"/>
+ <rect x="35" y="283" width="186" height="104" rx="13"/><rect x="265" y="283" width="186" height="104" rx="13"/><rect x="495" y="283" width="186" height="104" rx="13"/><rect x="725" y="283" width="200" height="104" rx="13"/>
+</g>
+<g fill="#1b4939" font-size="16" font-weight="650">
+<text x="50" y="146">1 · Ingest</text><text x="280" y="146">2 · Chunk</text><text x="510" y="146">3 · Embed</text><text x="740" y="146">4 · Index</text>
+<text x="50" y="311">A · Question</text><text x="280" y="311">B · Retrieve</text><text x="510" y="311">C · Select evidence</text><text x="740" y="311">D · Respond</text>
+</g>
+<g fill="#586f66" font-size="13">
+<text x="50" y="170">PDF / TXT / Markdown</text><text x="280" y="170">Page or heading-aware</text><text x="280" y="190">windows + provenance</text><text x="510" y="170">MiniLM dense vectors</text><text x="510" y="190"></text><text x="740" y="170">FAISS vector index</text><text x="740" y="190">cosine similarity</text>
+<text x="50" y="337">Web UI receives question</text><text x="50" y="357">and encodes it</text><text x="280" y="337">Top 3 per query; split</text><text x="280" y="357">multi-part questions</text><text x="510" y="337">RoBERTa checks spans</text><text x="510" y="357">Qwen proposes quotation</text><text x="740" y="337">Validate against evidence</text><text x="740" y="357">with sources, or abstain</text>
+</g>
+<g fill="none" stroke="#286650" stroke-width="2" marker-end="url(#arrow)">
+<path d="M225 165H257"/><path d="M455 165H487"/><path d="M685 165H717"/>
+<path d="M225 335H257"/><path d="M455 335H487"/><path d="M685 335H717"/>
+<path d="M824 214V245H358V276"/>
+</g>
+</svg>
